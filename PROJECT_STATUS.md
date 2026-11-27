@@ -79,3 +79,36 @@ action:**
     knowledge setup. Project instructions, overview and architecture
     were reported complete by the user. No code execution, data
     ingestion, model training or deployment is claimed.
+
+## Stage 6.4 — First NBA Team-Game Ingestion
+
+**Status:** Completed — initial ingestion and Parquet verification.
+
+### Completed
+- Established NBA.com Stats connectivity using `nba_api`.
+- Retrieved the 2024–25 NBA regular-season team-game dataset.
+- Verified 2,460 records, 1,230 unique games, 30 teams and 28 columns.
+- Confirmed no duplicate team-game keys or missing required values in the initial structural checks.
+- Implemented reusable Python ingestion, validation and Parquet storage functions.
+- Saved source provenance metadata alongside the dataset.
+- Verified the saved Parquet file and metadata.
+- Passed six unit tests and Ruff static analysis.
+
+### Data provenance
+- Source: NBA.com Stats
+- Endpoint: `LeagueGameFinder`
+- Season: 2024–25 regular season
+- Game dates: October 22, 2024 – April 13, 2025
+- Retrieved: November 27, 2026, 08:42:12 UTC
+- Storage: `data/raw/nba/team_games/`
+
+### Outstanding work
+- Validate winner/loser and score consistency.
+- Validate home/away assignments and season boundaries.
+- Compare records with an independent reference.
+- Improve failure recovery and reproducible dependency management.
+- Expand ingestion to historical seasons from 2015–16 onward.
+- Implement player statistics and injury-data ingestion.
+
+### Next milestone
+Stage 6.5 — Strengthen team-game data-quality validation before historical backfilling.

@@ -1,0 +1,85 @@
+
+"""Tests for NBA team-game ingestion validation."""
+
+import pandas as pd
+import pytest
+
+from nba_pipeline.ingestion.team_games import (
+    save_snapshot,
+    validate_team_games,
+)
+
+
+@pytest.fixture
+def sample_games():
+    return pd.DataFrame(
+        [
+            {
+                "GAME_ID": "001",
+                "GAME_DATE": "2024-10-22",
+                "TEAM_ID": 1,
+                "TEAM_ABBREVIATION": "AAA",
+                "MATCHUP": "AAA vs. BBB",
+                "WL": "W",
+                "PTS": 110,
+            },
+            {
+                "GAME_ID": "001",
+                "GAME_DATE": "2024-10-22",
+                "TEAM_ID": 2,
+                "TEAM_ABBREVIATION": "BBB",
+                "MATCHUP": "BBB @ AAA",
+                "WL": "L",
+                "PTS": 100,
+            },
+        ]
+    )
+
+
+def test_valid_games(sample_games):
+    validate_team_games(sample_games, expected_games=1)
+
+
+def test_duplicate_team_game(sample_games):
+    duplicate = pd.concat(
+        [sample_games, sample_games.iloc[[0]]],
+        ignore_index=True,
+    )
+
+    with pytest.raises(ValueError, match="Duplicate"):
+        validate_team_games(duplicate)
+
+
+def test_missing_score(sample_games):
+    sample_games.loc[0, "PTS"] = None
+
+    with pytest.raises(ValueError, match="null"):
+        validate_team_games(sample_games)
+
+
+def test_incorrect_game_count(sample_games):
+    with pytest.raises(ValueError, match="Expected"):
+        validate_team_games(sample_games, expected_games=2)
+
+
+def test_save_snapshot(sample_games, tmp_path):
+    validate_team_games(sample_games, expected_games=1)
+
+    path = save_snapshot(
+        sample_games,
+        season="2024-25",
+        output_dir=tmp_path,
+    )
+
+    assert path.exists()
+    assert (tmp_path / "team_games_2024-25.json").exists()
+
+    restored = pd.read_parquet(path)
+    pd.testing.assert_frame_equal(sample_games, restored)
+
+
+def test_snapshot_cannot_be_overwritten(sample_games, tmp_path):
+    save_snapshot(sample_games, "2024-25", tmp_path)
+
+    with pytest.raises(FileExistsError):
+        save_snapshot(sample_games, "2024-25", tmp_path)
