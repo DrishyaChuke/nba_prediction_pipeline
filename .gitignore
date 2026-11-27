@@ -221,3 +221,28 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+<CodeBlock language="gitignore"># Local virtual environment
+.venv/
+venv/
+Local environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+Local NBA datasets
+/data/*
+!/data/.gitkeep
+Local experiment outputs
+artifacts/
+models/
+mlruns/
+IDE and notebook files
+.vscode/
+.ipynb_checkpoints/
+Test and lint caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/</CodeBlock>
