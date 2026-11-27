@@ -100,6 +100,81 @@ def validate_team_games(
     )
 
 
+def validate_game_outcomes(df: pd.DataFrame) -> None:
+    """Validate paired team results, scores and home/away labels."""
+    required = {"GAME_ID", "TEAM_ID", "WL", "PTS", "MATCHUP"}
+    missing = required - set(df.columns)
+
+    if missing:
+        raise ValueError(
+            f"Missing outcome columns: {sorted(missing)}"
+        )
+
+    if df[list(required)].isna().any().any():
+        raise ValueError("Outcome columns contain null values")
+
+    if df.duplicated(["GAME_ID", "TEAM_ID"]).any():
+        raise ValueError("Duplicate team-game records found")
+
+    game_counts = df.groupby("GAME_ID").size()
+    if not game_counts.eq(2).all():
+        raise ValueError("Every game must have two team rows")
+
+    teams_per_game = df.groupby("GAME_ID")["TEAM_ID"].nunique()
+    if not teams_per_game.eq(2).all():
+        raise ValueError("Every game must have two distinct teams")
+
+    results = df.groupby("GAME_ID")["WL"].agg(list)
+
+    invalid_results = results[
+        ~results.apply(lambda values: sorted(values) == ["L", "W"])
+    ]
+
+    if not invalid_results.empty:
+        raise ValueError(
+            f"Invalid winner/loser assignments in "
+            f"{len(invalid_results)} games"
+        )
+
+    scores = pd.to_numeric(df["PTS"], errors="coerce")
+
+    if scores.isna().any() or scores.lt(0).any():
+        raise ValueError("Invalid game scores")
+
+    scored = df.assign(_validated_pts=scores)
+
+    winners = scored[scored["WL"] == "W"].set_index("GAME_ID")
+    losers = scored[scored["WL"] == "L"].set_index("GAME_ID")
+
+    score_pairs = winners[["_validated_pts"]].join(
+    losers[["_validated_pts"]],
+    suffixes=("_winner", "_loser"),
+    how="inner",
+    )
+
+    if not score_pairs["_validated_pts_winner"].gt(
+        score_pairs["_validated_pts_loser"]
+    ).all():
+        raise ValueError("Winner score must exceed loser score")
+
+    matchups = df["MATCHUP"].astype(str)
+    home = matchups.str.contains(" vs. ", regex=False)
+    away = matchups.str.contains(" @ ", regex=False)
+
+    if not (home ^ away).all():
+        raise ValueError("Invalid home/away matchup format")
+
+    locations = df.assign(_home=home).groupby("GAME_ID")["_home"].sum()
+
+    if not locations.eq(1).all():
+        raise ValueError("Every game must have one home and one away team")
+
+    logger.info(
+        "Game-outcome validation passed: %s games",
+        df["GAME_ID"].nunique(),
+    )
+
+
 def save_snapshot(
     df: pd.DataFrame,
     season: str,

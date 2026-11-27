@@ -112,3 +112,25 @@ action:**
 
 ### Next milestone
 Stage 6.5 — Strengthen team-game data-quality validation before historical backfilling.
+
+## Stage 6.5 — Game-Outcome Data Quality
+
+**Status:** Completed after final verification.
+
+### Completed
+- Added game-level winner/loser validation.
+- Added winning-score consistency checks.
+- Added home/away matchup validation.
+- Expanded automated tests from 6 to 11.
+- Applied game-outcome checks to the saved 2024–25 dataset.
+- Integrated game-outcome validation into the ingestion workflow.
+
+### Remaining limitations
+- No independent cross-source score verification.
+- No explicit `PLUS_MINUS` consistency validation.
+- No season-boundary validation.
+- No automated multi-season backfill.
+- No transactional snapshot writes or controlled API retry policy.
+
+### Next milestone
+Stage 6.6 — Historical NBA team-game ingestion from 2015–16 onward.

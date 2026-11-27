@@ -6,6 +6,7 @@ import pytest
 
 from nba_pipeline.ingestion.team_games import (
     save_snapshot,
+    validate_game_outcomes,
     validate_team_games,
 )
 
@@ -83,3 +84,35 @@ def test_snapshot_cannot_be_overwritten(sample_games, tmp_path):
 
     with pytest.raises(FileExistsError):
         save_snapshot(sample_games, "2024-25", tmp_path)
+
+
+def test_valid_game_outcomes(sample_games):
+    validate_game_outcomes(sample_games)
+
+
+def test_two_winners_rejected(sample_games):
+    sample_games.loc[1, "WL"] = "W"
+
+    with pytest.raises(ValueError, match="winner/loser"):
+        validate_game_outcomes(sample_games)
+
+
+def test_incorrect_winner_score_rejected(sample_games):
+    sample_games.loc[0, "PTS"] = 90
+
+    with pytest.raises(ValueError, match="Winner score"):
+        validate_game_outcomes(sample_games)
+
+
+def test_two_home_teams_rejected(sample_games):
+    sample_games.loc[1, "MATCHUP"] = "BBB vs. AAA"
+
+    with pytest.raises(ValueError, match="one home and one away"):
+        validate_game_outcomes(sample_games)
+
+
+def test_invalid_matchup_format_rejected(sample_games):
+    sample_games.loc[0, "MATCHUP"] = "AAA - BBB"
+
+    with pytest.raises(ValueError, match="matchup format"):
+        validate_game_outcomes(sample_games)
