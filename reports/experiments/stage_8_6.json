@@ -1,0 +1,195 @@
+{
+  "stage": "8.6",
+  "created_at_utc": "2026-11-30T07:30:18.351872+00:00",
+  "source_file": "data\\processed\\nba\\features\\team_pregame_features_2015-16_to_2025-26.parquet",
+  "source_sha256": "12df165c759f231da3f2551e96397da8838dfa0534462e3e888f058c542c66aa",
+  "split_config": "configs\\model_splits.json",
+  "split_config_sha256": "2f521285d5d91e6671c02562c076b2273445a737ddf7ebcc763f7fbe2e970435",
+  "git_commit": "486db560edef7c0d48fc50d6b9fc11b326b5f1c5",
+  "python_version": "3.12.10",
+  "pandas_version": "3.1.1",
+  "numpy_version": "2.5.5",
+  "sklearn_version": "1.9.1",
+  "training_games": 10749,
+  "validation_games": 1230,
+  "feature_columns": [
+    "home_games_played_before",
+    "home_rest_days",
+    "home_back_to_back",
+    "home_win_pct_last_5",
+    "home_avg_pts_last_5",
+    "home_avg_allowed_last_5",
+    "home_avg_margin_last_5",
+    "home_win_pct_last_10",
+    "home_avg_pts_last_10",
+    "home_avg_allowed_last_10",
+    "home_avg_margin_last_10",
+    "away_games_played_before",
+    "away_rest_days",
+    "away_back_to_back",
+    "away_win_pct_last_5",
+    "away_avg_pts_last_5",
+    "away_avg_allowed_last_5",
+    "away_avg_margin_last_5",
+    "away_win_pct_last_10",
+    "away_avg_pts_last_10",
+    "away_avg_allowed_last_10",
+    "away_avg_margin_last_10"
+  ],
+  "cv_validation_seasons": [
+    "2021-22",
+    "2022-23",
+    "2023-24"
+  ],
+  "held_out_test_evaluated": false,
+  "results": {
+    "home_win": {
+      "target": "home_win",
+      "task": "classification",
+      "baseline_model": "logistic_regression",
+      "advanced_model": "hist_gradient_boosting",
+      "advanced_parameters": {
+        "max_iter": 100,
+        "max_leaf_nodes": 15,
+        "learning_rate": 0.05,
+        "l2_regularization": 1.0
+      },
+      "baseline_cv_folds": [
+        0.66043439488274,
+        0.6617161854682033,
+        0.6362788022475233
+      ],
+      "baseline_cv_mean": 0.6528097941994889,
+      "advanced_cv_folds": [
+        0.6635080752118746,
+        0.66350179362663,
+        0.638642021346393
+      ],
+      "advanced_cv_mean": 0.6552172967282992,
+      "validation_bootstrap": {
+        "metric": "log_loss",
+        "baseline_score": 0.6297699256506213,
+        "challenger_score": 0.6315757683307323,
+        "difference": 0.001805842680110983,
+        "ci_lower": -0.004478956752272388,
+        "ci_upper": 0.008143345866060778,
+        "confidence": 0.95,
+        "n_bootstrap": 2000,
+        "resampling_unit": "game",
+        "method": "paired_iid_percentile_bootstrap",
+        "interval_excludes_zero": false
+      }
+    },
+    "home_points": {
+      "target": "home_points",
+      "task": "regression",
+      "baseline_model": "ridge",
+      "advanced_model": "hist_gradient_boosting",
+      "advanced_parameters": {
+        "max_iter": 150,
+        "max_leaf_nodes": 31,
+        "learning_rate": 0.03,
+        "l2_regularization": 10.0
+      },
+      "baseline_cv_folds": [
+        9.189643104858657,
+        9.35528501842213,
+        9.62520957329839
+      ],
+      "baseline_cv_mean": 9.390045898859725,
+      "advanced_cv_folds": [
+        9.22202495724961,
+        9.457302227232997,
+        9.700163676867344
+      ],
+      "advanced_cv_mean": 9.45983028711665,
+      "validation_bootstrap": {
+        "metric": "mae",
+        "baseline_score": 9.441334974259926,
+        "challenger_score": 9.467645852137805,
+        "difference": 0.026310877877879203,
+        "ci_lower": -0.062023616141231454,
+        "ci_upper": 0.11901247721007574,
+        "confidence": 0.95,
+        "n_bootstrap": 2000,
+        "resampling_unit": "game",
+        "method": "paired_iid_percentile_bootstrap",
+        "interval_excludes_zero": false
+      }
+    },
+    "away_points": {
+      "target": "away_points",
+      "task": "regression",
+      "baseline_model": "ridge",
+      "advanced_model": "hist_gradient_boosting",
+      "advanced_parameters": {
+        "max_iter": 100,
+        "max_leaf_nodes": 15,
+        "learning_rate": 0.05,
+        "l2_regularization": 1.0
+      },
+      "baseline_cv_folds": [
+        9.47366347447019,
+        9.06023299253047,
+        9.447234212813706
+      ],
+      "baseline_cv_mean": 9.32704355993812,
+      "advanced_cv_folds": [
+        9.439843691183853,
+        9.085246982752672,
+        9.489610417708741
+      ],
+      "advanced_cv_mean": 9.338233697215088,
+      "validation_bootstrap": {
+        "metric": "mae",
+        "baseline_score": 9.618363247078594,
+        "challenger_score": 9.590590234731284,
+        "difference": -0.027773012347310718,
+        "ci_lower": -0.10641450740913018,
+        "ci_upper": 0.050418364289738844,
+        "confidence": 0.95,
+        "n_bootstrap": 2000,
+        "resampling_unit": "game",
+        "method": "paired_iid_percentile_bootstrap",
+        "interval_excludes_zero": false
+      }
+    },
+    "home_margin": {
+      "target": "home_margin",
+      "task": "regression",
+      "baseline_model": "ridge",
+      "advanced_model": "hist_gradient_boosting",
+      "advanced_parameters": {
+        "max_iter": 100,
+        "max_leaf_nodes": 15,
+        "learning_rate": 0.05,
+        "l2_regularization": 1.0
+      },
+      "baseline_cv_folds": [
+        11.581709054600584,
+        10.495538499536611,
+        11.402562015029893
+      ],
+      "baseline_cv_mean": 11.159936523055697,
+      "advanced_cv_folds": [
+        11.573827106138419,
+        10.574222755470569,
+        11.498899242440293
+      ],
+      "advanced_cv_mean": 11.215649701349761,
+      "validation_bootstrap": {
+        "metric": "mae",
+        "baseline_score": 11.407776806158939,
+        "challenger_score": 11.49854938719335,
+        "difference": 0.09077258103441098,
+        "ci_lower": -0.008138859126204663,
+        "ci_upper": 0.19065607419128647,
+        "confidence": 0.95,
+        "n_bootstrap": 2000,
+        "resampling_unit": "game",
+        "method": "paired_iid_percentile_bootstrap",
+        "interval_excludes_zero": false
+      }
+    }
+  }
+}

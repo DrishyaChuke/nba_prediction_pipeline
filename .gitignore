@@ -222,30 +222,42 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-<CodeBlock language="gitignore"># Local virtual environment
+# ==========================================
+# NBA Prediction Pipeline - Project Rules
+# ==========================================
+
+# Virtual environments
 .venv/
 venv/
-Local environment variables and secrets
+
+# Secrets and local configuration
 .env
 .env.*
 !.env.example
 *.pem
 *.key
-Local NBA datasets
+
+# Local datasets
 /data/*
 !/data/.gitkeep
-Local experiment outputs
-artifacts/
-models/
-mlruns/
-IDE and notebook files
-.vscode/
-.ipynb_checkpoints/
-Test and lint caches
-.pytest_cache/
-.ruff_cache/
-.coverage
-htmlcov/</CodeBlock>
+
+# Generated model artifacts
+/artifacts/
+/models/artifacts/
+*.joblib
+*.pkl
+
+# MLflow local tracking
+/mlruns/
 
 # Generated data-quality audit reports
 /reports/data_quality/*.json
+
+# IDE settings
+.vscode/
+
+# Test and lint caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/

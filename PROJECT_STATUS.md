@@ -685,3 +685,97 @@ Do not fit preprocessing transformations on validation or test data.
 - **2026-11-30:** Completed Stage 7.3 game-level pregame feature assembly.
 - **2026-11-30:** Completed Stage 7.4 validated Parquet publication with JSON provenance and SHA-256 verification.
 - **2026-11-30:** Stage 7 marked complete. Stage 8 baseline model development identified as the next milestone.
+
+## Current Project Status — 2026-11-30
+
+**Current phase:** Team-level machine learning and robust evaluation completed  
+**Latest completed milestone:** Stage 8.6 — Robust Model Evaluation and Experiment Tracking  
+**Next milestone:** Stage 9 — Advanced Pregame Feature Engineering  
+**Verification source:** Project owner's local PowerShell execution output  
+**GitHub synchronization:** Pending verification
+
+### Executive Summary
+
+The NBA prediction pipeline has progressed from historical NBA data ingestion through game-level processing, leakage-aware pregame feature engineering, baseline modelling, advanced model comparison, and robust chronological evaluation.
+
+The current system supports historical predictions for:
+
+- Home-team win outcomes and probabilities.
+- Home-team and away-team final scores.
+- Home-team point margins.
+
+Player-level statistics, historical injuries, automated inference, dashboards and deployment remain future work.
+
+### Historical Data and Model Splits
+
+| Dataset | Games |
+|---|---:|
+| Training: 2015–16 through 2023–24 | 10,749 |
+| Validation: 2024–25 | 1,230 |
+| Held-out test: 2025–26 | 1,230 |
+| Total | 13,209 |
+
+**Features:** 22 pregame predictors.
+
+**Processed feature dataset:**
+
+`data/processed/nba/features/team_pregame_features_2015-16_to_2025-26.parquet`
+
+**Split configuration:**
+
+`configs/model_splits.json`
+
+The held-out test season has not been evaluated.
+
+### Completed Modelling Milestones
+
+| Stage | Description | Status |
+|---|---|---|
+| 7 | Pregame feature engineering | Completed |
+| 8.1 | Chronological data splits | Completed |
+| 8.2 | Classification baselines | Completed |
+| 8.3 | Probability calibration diagnostics | Completed |
+| 8.4 | Score and margin regression | Completed |
+| 8.5 | Advanced model comparison | Completed |
+| 8.6 | Robust evaluation and experiment tracking | Completed |
+| 9 | Advanced pregame feature engineering | Next |
+| 10+ | Player statistics, availability, inference and deployment | Planned |
+
+### Stage 8.6 — Verified Results
+
+**Execution date:** 2026-11-30
+
+- Pytest: 105 tests passed in 7.68 seconds.
+- Ruff: all checks passed.
+- Chronological cross-validation completed.
+- Paired bootstrap confidence intervals generated.
+- Experiment JSON report written.
+- Held-out 2025–26 test season not evaluated.
+
+**Experiment report:**
+
+`reports/experiments/stage_8_6.json`
+
+#### Chronological Cross-Validation
+
+| Target | Baseline CV error | Gradient boosting CV error |
+|---|---:|---:|
+| Home win — log loss | 0.6528 | 0.6552 |
+| Home points — MAE | 9.3900 | 9.4598 |
+| Away points — MAE | 9.3270 | 9.3382 |
+| Home margin — MAE | 11.1599 | 11.2156 |
+
+Lower error is better.
+
+#### Paired Bootstrap — 2024–25 Validation
+
+Difference = gradient boosting error minus baseline error.
+
+| Target | Difference | Approximate 95% CI |
+|---|---:|---|
+| Home win | +0.0018 | [-0.0045, +0.0081] |
+| Home points | +0.0263 | [-0.0620, +0.1190] |
+| Away points | -0.0278 | [-0.1064, +0.0504] |
+| Home margin | +0.0908 | [-0.0081, +0.1907] |
+
+All intervals contain zero. The observed validation

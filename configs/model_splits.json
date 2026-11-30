@@ -1,0 +1,20 @@
+
+{
+  "dataset": "team_pregame_features_2015-16_to_2025-26",
+  "split_strategy": "season_chronological",
+  "train_seasons": [
+    "2015-16",
+    "2016-17",
+    "2017-18",
+    "2018-19",
+    "2019-20",
+    "2020-21",
+    "2021-22",
+    "2022-23",
+    "2023-24"
+  ],
+  "validation_seasons": ["2024-25"],
+  "test_seasons": ["2025-26"],
+  "primary_target": "home_win",
+  "random_state": 42
+}
