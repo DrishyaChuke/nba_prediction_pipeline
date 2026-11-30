@@ -246,3 +246,6 @@ Test and lint caches
 .ruff_cache/
 .coverage
 htmlcov/</CodeBlock>
+
+# Generated data-quality audit reports
+/reports/data_quality/*.json
