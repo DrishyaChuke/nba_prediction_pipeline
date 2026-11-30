@@ -270,3 +270,142 @@ At the end of each substantial work session, record:
 ---
 
 **Current handoff:** Stage 6.7 is complete based on the project owner's final confirmation. Next: reconcile local code with GitHub, checkpoint the verified audit, and begin Stage 6.8 model-ready game-level transformation. No model training, evaluation, dashboard, or deployment success is claimed.
+
+## Project Status Update — 2026-11-30
+
+**Current phase:** Historical data preparation complete; pregame feature engineering next  
+**Latest completed milestone:** Stage 6.9 — Processed Game-Level Dataset  
+**Status:** Verified from local execution output
+
+### Project objective
+
+Build an end-to-end NBA prediction pipeline for:
+
+- Game winner and win probability
+- Final scores and point margins
+- Player points, rebounds and assists
+- Injury-aware forecasting
+- Automated ingestion, validation, training, evaluation and deployment
+
+### Completed milestones
+
+| Stage | Description | Status |
+|---|---|---|
+| 6.4 | Initial NBA team-game ingestion | Complete |
+| 6.5 | Game-outcome validation | Complete |
+| 6.6 | Historical team-game backfill | Complete |
+| 6.7 | Historical data-quality audit | Complete |
+| 6.8 | Game-level transformation | Complete |
+| 6.9 | Processed dataset and provenance | Complete |
+| 7 | Pregame feature engineering | Not started |
+| 8 | Baseline model development | Not started |
+| 9+ | Advanced modelling, evaluation and deployment | Planned |
+
+### Verified historical dataset
+
+**Source:** NBA.com Stats  
+**API endpoint:** `LeagueGameFinder` through `nba_api`  
+**Coverage:** 2015–16 through 2025–26  
+**Season type:** Regular Season  
+**Storage format:** Apache Parquet  
+**Number of seasons:** 11
+
+| Metric | Verified result |
+|---|---:|
+| Raw team-game records | 26,418 |
+| Unique games | 13,209 |
+| Processed game-level records | 13,209 |
+| Home-team victories | 7,456 |
+| Away-team victories | 5,753 |
+| Processed columns | 11 |
+| Automated tests | 43 passed |
+
+The processed dataset contains one record per game.
+
+### Verified output artifacts
+
+**Raw source directory:**
+
+`data/raw/nba/team_games/`
+
+**Processed dataset:**
+
+`data/processed/nba/games/games_2015-16_to_2025-26.parquet`
+
+**Provenance manifest:**
+
+`data/processed/nba/games/games_2015-16_to_2025-26.json`
+
+### Implemented processing components
+
+- `src/nba_pipeline/processing/game_level.py`
+- `src/nba_pipeline/processing/game_dataset.py`
+- `scripts/verify_game_level.py`
+- `scripts/build_game_dataset.py`
+- `tests/test_game_level.py`
+- `tests/test_game_dataset.py`
+
+### Verification results
+
+**Verification date:** 2026-11-30
+
+- Pytest: 43 tests passed.
+- Ruff: all checks passed.
+- Historical transformation: 11 seasons passed.
+- Processed dataset dry run: passed.
+- Persisted Parquet: 13,209 records verified.
+- Processed schema: 11 expected columns verified.
+- Provenance manifest: generated and verified.
+- SHA-256 output integrity check: passed.
+
+These results were confirmed through local terminal output.
+
+### Data-quality and engineering decisions
+
+1. Raw source snapshots are preserved separately from processed datasets.
+2. One processed record represents one NBA game.
+3. Home and away teams are inferred from validated matchup information.
+4. Home-win and point-margin targets are derived from final scores.
+5. The processed writer validates data before publication.
+6. Output publication uses temporary files and overwrite protection.
+7. JSON provenance records source snapshots, timestamps and checksums.
+8. Pregame features must use only information available before the prediction cutoff.
+
+### Known limitations and outstanding work
+
+- No independent cross-source verification of all historical game scores.
+- The 2025–26 snapshot is a historical completed-season snapshot; it does not include ongoing 2026–27 games.
+- No player-level historical dataset has been integrated.
+- No injury or player-availability dataset has been integrated.
+- No pregame features have been generated.
+- No predictive model has been trained or evaluated.
+- No chronological train/validation/test split has been implemented.
+- No dashboard or automated deployment has been verified.
+- The two-file Parquet/JSON publication process is not a fully transactional multi-file commit.
+- NBA.com Stats access terms and downstream redistribution permissions require review before public dataset distribution.
+
+### Next milestone — Stage 7
+
+**Pregame feature engineering**
+
+Initial candidate features:
+
+- Team win percentage over previous 5 and 10 games
+- Rolling average points scored and allowed
+- Rolling average point differential
+- Home and away team rest days
+- Back-to-back game indicators
+- Season-to-date team performance
+- Home-versus-away team feature differences
+
+**Leakage prevention:** Every rolling statistic must exclude the game being predicted. Historical results may be used only when they would have been available at the defined prediction cutoff.
+
+### Next three actions
+
+1. Finalize `docs/DATA_DICTIONARY.md`.
+2. Implement and test leakage-safe team rolling features.
+3. Establish chronological training, validation and test periods before model development.
+
+### Change log
+
+**2026-11-30:** Completed Stage 6.8 and Stage 6.9. Verified 13,209 processed games across 11 seasons, persisted the combined Parquet dataset and provenance manifest, and confirmed 43 passing automated tests. No model-training or deployment results are claimed.
