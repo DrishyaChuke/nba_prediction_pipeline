@@ -409,3 +409,279 @@ Initial candidate features:
 ### Change log
 
 **2026-11-30:** Completed Stage 6.8 and Stage 6.9. Verified 13,209 processed games across 11 seasons, persisted the combined Parquet dataset and provenance manifest, and confirmed 43 passing automated tests. No model-training or deployment results are claimed.
+
+# Stage 7 — Historical Pregame Feature Engineering
+
+**Status:** Completed and verified  
+**Verification date:** 2026-11-30  
+**Source:** NBA.com Stats, via `nba_api` / `LeagueGameFinder`  
+**Season type:** Regular Season  
+**Coverage:** 2015–16 through 2025–26 (11 seasons)
+
+## Objective
+
+Transform validated historical NBA game records into a reproducible game-level feature dataset for predicting:
+
+- Game winners and win probabilities
+- Final scores
+- Point margins
+
+The initial feature engineering scope covers team-level historical performance and rest. Player statistics, injury information and player availability remain future work.
+
+## Stage 7.1 — Team-Centric Historical Transformation
+
+**Status:** Completed
+
+Implemented:
+
+`src/nba_pipeline/features/team_history.py`
+
+Function:
+
+`build_team_history()`
+
+The transformation converts each historical NBA game into two team-perspective records, representing the home and away teams.
+
+### Verified results
+
+| Metric | Result |
+|---|---:|
+| Input games | 13,209 |
+| Output team-game records | 26,418 |
+| Unique teams | 30 |
+| Home records | 13,209 |
+| Away records | 13,209 |
+| Total wins | 13,209 |
+
+Validation confirmed the expected record counts, winner assignments and home/away balance.
+
+The team-history dataset is an intermediate transformation. It contains completed-game statistics and must not be used directly as a pregame predictor matrix.
+
+## Stage 7.2 — Leakage-Safe Rolling Team Features
+
+**Status:** Completed
+
+Implemented:
+
+`src/nba_pipeline/features/rolling_team.py`
+
+Function:
+
+`build_rolling_team_features()`
+
+Created 11 historical features for each team-game record:
+
+- Games played before the current game
+- Rest days
+- Back-to-back indicator
+- Win percentage over the previous 5 and 10 games
+- Average points scored over the previous 5 and 10 games
+- Average points allowed over the previous 5 and 10 games
+- Average point margin over the previous 5 and 10 games
+
+### Leakage prevention
+
+Rolling calculations use `shift(1)` before computing window statistics.
+
+Consequently, the current game's outcome is excluded from its own rolling statistics.
+
+Features are grouped by season and team, preventing rolling performance windows from crossing season boundaries.
+
+Rolling windows require complete historical observations:
+
+- Five-game features require five previous games.
+- Ten-game features require ten previous games.
+- Insufficient history produces missing values rather than artificial zeros.
+
+Rest days and the back-to-back indicator are missing when no previous game exists within the season.
+
+### Verified results
+
+| Metric | Result |
+|---|---:|
+| Team-game records | 26,418 |
+| Pregame features per team | 11 |
+| First team-season games | 330 |
+| Records with available 5-game history | 24,768 |
+| Records with available 10-game history | 23,118 |
+
+The 330 first team-season games correspond to 30 teams across 11 seasons.
+
+Unit tests covered rolling calculations, current-game exclusion, season resets, rest days, duplicate detection and input immutability.
+
+## Stage 7.3 — Game-Level Pregame Feature Assembly
+
+**Status:** Completed
+
+Implemented:
+
+`src/nba_pipeline/features/game_pregame.py`
+
+Function:
+
+`build_game_pregame_features()`
+
+Joined home-team and away-team historical features to the validated game-level dataset.
+
+### Verified results
+
+| Metric | Result |
+|---|---:|
+| Game records | 13,209 |
+| Seasons | 11 |
+| Total columns | 31 |
+| Identifier columns | 5 |
+| Pregame feature columns | 22 |
+| Target columns | 4 |
+| Duplicate game IDs | 0 |
+| Missing home 10-game histories | 1,640 |
+| Missing away 10-game histories | 1,660 |
+
+### Dataset structure
+
+**Identifiers**
+
+`game_id`, `season`, `game_date`, `home_team_id`, `away_team_id`
+
+**Predictive features**
+
+11 home-team historical features and 11 away-team historical features.
+
+**Prediction targets**
+
+`home_win`, `home_points`, `away_points`, `home_margin`
+
+### Leakage testing
+
+Automated tests verified that changing the current game's score does not change its own pregame features.
+
+An additional test verified that changing a later game's score does not modify records for earlier games.
+
+These checks support the historical leakage-safety design, but do not replace a complete point-in-time availability audit for live inference.
+
+## Stage 7.4 — Feature Dataset Publication
+
+**Status:** Completed
+
+Implemented:
+
+`src/nba_pipeline/features/feature_dataset.py`
+
+`scripts/build_feature_dataset.py`
+
+Published artifacts:
+
+**Parquet**
+
+`data/processed/nba/features/team_pregame_features_2015-16_to_2025-26.parquet`
+
+**JSON manifest**
+
+`data/processed/nba/features/team_pregame_features_2015-16_to_2025-26.json`
+
+### Publication controls
+
+The publication workflow includes:
+
+- Fixed historical dataset schema validation
+- Row-count and season-coverage validation
+- Unique game identifier validation
+- Target consistency checks
+- Rolling-history availability checks
+- SHA-256 checksums for the source and published Parquet files
+- JSON provenance metadata
+- Overwrite protection
+- Temporary-file publication and error cleanup
+
+The publication mechanism is not a fully transactional multi-file commit.
+
+### Persisted artifact verification
+
+The user reported successful execution of the publication workflow and independent read-back verification.
+
+| Check | Result |
+|---|---|
+| Persisted records | 13,209 |
+| Persisted columns | 31 |
+| Predictive features | 22 |
+| Targets | 4 |
+| Parquet SHA-256 verification | Passed |
+| Manifest consistency | Passed |
+
+The exact SHA-256 value is retained in the local JSON manifest and is not duplicated here.
+
+## Quality Assurance
+
+### Automated tests
+
+| Milestone | Reported passing tests |
+|---|---:|
+| Stage 7.1 | 49 |
+| Stage 7.2 | 57 |
+| Stage 7.3 | 63 |
+
+Stage 7.4 publication tests and quality checks were reported successful. The exact final pytest count was not supplied.
+
+Ruff identified a B023 loop-variable closure warning during Stage 7.2. The lambda was corrected by binding the rolling-window value as a default argument, and subsequent checks were reported successful.
+
+**Verification scope:** Results were supplied from the user's local environment. No independent execution in this documentation session is claimed.
+
+## Outstanding Limitations
+
+1. The dataset contains only historical team-level pregame features; no player-level or injury-aware features have been implemented.
+2. Early-season rolling features contain intentional missing values.
+3. Final-game outcomes are included as targets in the published dataset and must be excluded from predictive inputs.
+4. A complete prediction-cutoff and source-availability audit remains outstanding.
+5. Independent cross-source verification of all historical game records remains outstanding.
+6. No machine-learning model has been trained or evaluated.
+7. No production inference pipeline, scheduler or dashboard has been deployed.
+8. Historical publication validation uses fixed dataset dimensions; future datasets require configurable validation.
+
+## Stage 8 — Baseline Model Development
+
+**Status:** Not started
+
+### Planned milestones
+
+**Stage 8.1 — Chronological Dataset Splitting**
+
+- Confirm season completeness and date coverage.
+- Define training, validation and test periods.
+- Prevent future information from entering training data.
+- Explicitly separate identifiers, predictive features and targets.
+- Preserve reproducible split definitions.
+
+**Stage 8.2 — Game-Winner Classification Baselines**
+
+- Majority-class baseline
+- Logistic regression
+- Comparison against a simple home-team baseline
+
+**Stage 8.3 — Classification Evaluation**
+
+- Accuracy
+- Log loss
+- Brier score
+- Probability calibration
+- Season-level performance comparisons
+
+**Stage 8.4 — Score and Margin Regression Baselines**
+
+- Baseline score prediction
+- Home and away score regression
+- Point-margin prediction
+- MAE and RMSE evaluation
+
+### Next Recommended Action
+
+Begin Stage 8.1 by reviewing historical season coverage and creating a chronological train/validation/test split.
+
+Do not fit preprocessing transformations on validation or test data.
+
+## Change Log
+
+- **2026-11-30:** Completed Stage 7.1 team-centric historical transformation.
+- **2026-11-30:** Completed Stage 7.2 rolling historical team features.
+- **2026-11-30:** Completed Stage 7.3 game-level pregame feature assembly.
+- **2026-11-30:** Completed Stage 7.4 validated Parquet publication with JSON provenance and SHA-256 verification.
+- **2026-11-30:** Stage 7 marked complete. Stage 8 baseline model development identified as the next milestone.
