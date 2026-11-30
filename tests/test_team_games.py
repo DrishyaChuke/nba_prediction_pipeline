@@ -1,5 +1,6 @@
 
 """Tests for NBA team-game ingestion validation."""
+import os
 
 import pandas as pd
 import pytest
@@ -107,12 +108,55 @@ def test_incorrect_winner_score_rejected(sample_games):
 def test_two_home_teams_rejected(sample_games):
     sample_games.loc[1, "MATCHUP"] = "BBB vs. AAA"
 
-    with pytest.raises(ValueError, match="one home and one away"):
+    with pytest.raises(ValueError, match="inconsistent home/away assignments"):
         validate_game_outcomes(sample_games)
 
 
 def test_invalid_matchup_format_rejected(sample_games):
     sample_games.loc[0, "MATCHUP"] = "AAA - BBB"
 
-    with pytest.raises(ValueError, match="matchup format"):
+    with pytest.raises(ValueError, match="invalid matchup"):
         validate_game_outcomes(sample_games)
+
+def test_snapshot_parquet_failure_cleanup(
+    monkeypatch,
+    tmp_path,
+    sample_games,
+):
+    def fail_parquet(*args, **kwargs):
+        raise OSError("Simulated Parquet write failure")
+
+    monkeypatch.setattr(
+        pd.DataFrame,
+        "to_parquet",
+        fail_parquet,
+    )
+
+    with pytest.raises(OSError, match="Simulated"):
+        save_snapshot(sample_games, "2024-25", tmp_path)
+
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_snapshot_metadata_publish_failure_cleanup(
+    monkeypatch,
+    tmp_path,
+    sample_games,
+):
+    original_replace = os.replace
+
+    def fail_metadata_replace(src, dst):
+        if str(dst).endswith(".json"):
+            raise OSError("Simulated metadata publish failure")
+        return original_replace(src, dst)
+
+    monkeypatch.setattr(
+        os,
+        "replace",
+        fail_metadata_replace,
+    )
+
+    with pytest.raises(OSError, match="Simulated"):
+        save_snapshot(sample_games, "2024-25", tmp_path)
+
+    assert list(tmp_path.iterdir()) == []

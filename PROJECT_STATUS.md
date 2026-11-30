@@ -1,136 +1,272 @@
-# NBA Prediction Model/Pipeline --- Project Status
+# NBA Prediction Model/Pipeline — Project Status
 
-**Last updated:** 2026-11-27 **Phase:** Project planning and knowledge
-setup **Status confidence:** Based on conversation confirmations;
-repository and execution environment not yet inspected.
+**Last updated:** 2026-11-30  
+**Current phase:** Historical team-game ingestion and data-quality assurance completed; preparing model-ready team-game data  
+**Current milestone:** Stage 6.7 — Historical data-quality audit completed (user-confirmed)  
+**Status confidence:** Local ingestion, audit, and test results are based on terminal output supplied by the project owner. GitHub's default branch was inspected separately and was behind the local working tree; synchronization has not been confirmed.
 
-## Project objective
+## 1. Project objective
 
-Build an end-to-end NBA forecasting pipeline for game winners and
-probabilities, final scores and margins, player points/rebounds/assists,
-and injury-aware forecasts. Target data from 2015--16 through the latest
-verifiable completed games.
+Build an end-to-end, reproducible NBA prediction system covering:
 
-## Confirmed progress
+- Game winners and calibrated win probabilities.
+- Final scores and point margins.
+- Player box-score statistics, initially points, rebounds, and assists.
+- Injury-aware player availability and team forecasts.
+- Historical data ingestion, validation, feature engineering, chronological model evaluation, dashboards, and eventual deployment/automation.
 
--   [x] ChatGPT project instructions configured (user-confirmed).
--   [x] `PROJECT_OVERVIEW.md` added to ChatGPT project (user-confirmed).
--   [x] `ARCHITECTURE.md` added to ChatGPT project (user-confirmed).
--   [x] Initial data-source research and dataset inventory discussed in
-    ChatGPT.
--   [ ] Data-source inventory independently validated against downloaded
-    data.
--   [ ] GitHub repository and current code inspected.
--   [ ] Ingestion pipeline implemented and tested.
--   [ ] Model-ready data created and validated.
--   [ ] Baseline models trained and evaluated.
--   [ ] Dashboard implemented and tested.
+**Historical scope:** 2015–16 through the latest verifiable completed regular-season games. The current completed historical team-game collection covers **2015–16 through 2025–26**. The ongoing 2026–27 season is not included in this completed-season snapshot set.
 
-## Current architecture status
+**Project priorities:** Prediction quality and rigorous evaluation, supported by a production-style, maintainable data pipeline. Candidate technologies include Python, SQL, Parquet, GitHub, Databricks, Spark, Delta Lake, MLflow, Docker, and Streamlit; only the technologies documented as implemented below are confirmed.
 
-`ARCHITECTURE.md` describes a **proposal**, not a verified
-implementation. Python, SQL, Parquet, Databricks, Delta Lake, Docker,
-MLflow and Streamlit are candidates subject to environment, budget and
-repository review.
+## 2. Executive status
 
-## Known data considerations
+| Workstream | Status | Evidence / qualification |
+| --- | --- | --- |
+| Project scope and architecture | Documented | `PROJECT_OVERVIEW.md` and `ARCHITECTURE.md`; architecture includes proposals not yet implemented |
+| Local Python development environment | Established | Windows, PowerShell, Python virtual environment; Python 3.12.10 previously reported |
+| NBA.com Stats connectivity | Verified | `nba_api` / `LeagueGameFinder` regular-season fetch |
+| Historical team-game ingestion | **Complete** | 11 Parquet snapshots, one per season, with JSON provenance |
+| Team-game validation | **Complete for current rules** | Structural, outcomes, scores, and matchup checks |
+| Historical season audit | **Complete for current audit rules** | 11 PASS / 0 FAIL reported after calendar fix |
+| Automated tests | Passing | **29 passed** explicitly observed before final calendar fix; user confirmed subsequent results, but exact final count not supplied |
+| Ruff linting | Passing | `All checks passed!` explicitly observed before final calendar fix; user confirmed subsequent results |
+| Independent cross-source schedule verification | Not started | Current counts and validations are internal consistency checks |
+| Normalized/model-ready team-game dataset | Not started | Next recommended engineering milestone |
+| Player statistics ingestion | Not started | Separate source and validation design needed |
+| Injury/availability ingestion | Not started | Historical coverage and availability semantics unresolved |
+| Baseline models and chronological evaluation | Not started | No verified model metrics |
+| Dashboard, scheduling, deployment | Not started | No deployment claims |
+| GitHub synchronization | **Unconfirmed** | Inspected remote version lagged verified local implementation |
 
--   Official NBA statistics and injury reports are preferred.
--   Supplemental sources may include Basketball-Reference and reputable
-    public bulk datasets.
--   Historical injury availability is potentially incomplete; missing
-    records are not equivalent to healthy/available status.
--   Every prediction feature must be computed from information available
-    before its prediction cutoff.
--   Season coverage, row counts, timestamps and licensing need
-    validation against actual source extracts.
+## 3. Repository and environment
 
-## Current blockers / unknowns
+- **Repository:** `https://github.com/DrishyaChuke/nba_prediction_pipeline`
+- **Local workspace:** Windows PowerShell; most recent terminal path reported as `C:\Users\User\Desktop\Projects\nba_prediction_pipeline`.
+- **Python environment:** Project `.venv`; Python 3.12.10 reported in setup history.
+- **Python libraries used:** `nba_api`, `pandas`, `pyarrow`, `pytest`, `ruff`.
+- **Storage:** Local Parquet and JSON; no cloud storage or Databricks deployment verified.
+- **Package layout:** `src/nba_pipeline/`, `scripts/`, `tests/`, `configs/`, `data/`, `docs/`, `notebooks/` (based on earlier project setup and reported implementation).
 
-1.  GitHub repository URL and existing folder structure are not
-    verified.
-2.  Local development environment, compute resources and budget are not
-    verified.
-3.  No data downloads, schema audits or executed tests have been
-    verified in this project-status record.
-4.  Initial prediction target priority and inference cutoff are not
-    finalised.
+### Known implementation paths
 
-## Next three actions
+| Path | Purpose |
+| --- | --- |
+| `src/nba_pipeline/ingestion/team_games.py` | NBA team-game fetching, structural/outcome validation, snapshot writing |
+| `scripts/check_nba_api.py` | Initial NBA API connectivity check |
+| `scripts/ingest_team_games.py` | Single-season ingestion workflow |
+| `scripts/verify_team_games.py` | Saved-snapshot verification |
+| `scripts/backfill_team_games.py` | Historical season backfill |
+| `scripts/audit_team_games.py` | Read-only multi-season audit and JSON report |
+| `tests/test_team_games.py` | Team-game ingestion/validation tests |
+| `tests/test_matchup_formats.py` | Matchup representation regression tests |
+| `tests/test_audit_team_games.py` | Historical audit tests |
+| `data/raw/nba/team_games/team_games_<season>.parquet` | Immutable-by-policy raw team-game snapshot |
+| `data/raw/nba/team_games/team_games_<season>.json` | Per-season provenance and structural metadata |
+| `reports/data_quality/team_games_audit.json` | Generated audit report |
 
-1.  Inspect the existing GitHub repository (or create one if none
-    exists), and document the actual environment.
-2.  Create `DATA_DICTIONARY.md` and a source registry with coverage,
-    identifiers, update cadence, provenance and licensing.
-3.  Implement and test a minimal game/player statistics ingestion
-    workflow with a small sample before scaling historical collection.
+**Source-of-truth caution:** The GitHub copy of `team_games.py` inspected on 2026-11-30 still showed the original matchup validator, and `scripts/backfill_team_games.py` was not found on that remote branch. The working local version has newer, user-tested behavior. Do not replace local files with the stale remote version. Verify `git status`, `git diff`, and the branch before committing or pushing.
 
-## Session handoff template
+## 4. Data inventory and provenance
 
-At the end of substantial work, update: - **Date / session
-objective:** - **Changed files or decisions:** - **Verified
-commands/tests and actual results:** - **New datasets and their
-source/coverage:** - **Open issues / blockers:** - **Next recommended
-action:**
+### 4.1 Source
 
-## Change log
+- **Primary source:** NBA.com Stats, accessed via `nba_api`.
+- **Endpoint:** `LeagueGameFinder`.
+- **League:** NBA (`00`).
+- **Season type:** `Regular Season`.
+- **Unit of observation:** One team in one game (two team-game rows per `GAME_ID`).
+- **Primary record key:** (`GAME_ID`, `TEAM_ID`).
+- **Game identifiers:** `GAME_ID` groups both competing teams; `TEAM_ID` distinguishes rows.
+- **Important columns:** `GAME_ID`, `GAME_DATE`, `TEAM_ID`, `TEAM_ABBREVIATION`, `MATCHUP`, `WL`, `PTS`, plus additional endpoint fields.
+- **Data preservation:** Raw API values retained in season-level Parquet files; associated JSON stores source, endpoint, season, season type, retrieval timestamp, columns, row count, and game count.
+- **Collection dates:** Initial 2015–16 and 2024–25 retrievals reported on 2026-11-27; exact per-season timestamps are recorded in their respective JSON metadata. Do not assume a common timestamp for all seasons.
+- **Source licensing/access limitations:** NBA.com Stats usage rights, redistribution terms, API stability, throttling, and long-term access have not yet been formally documented or approved. Preserve source attribution and avoid assuming unrestricted redistribution.
 
--   **2026-11-27:** Initial status file created during ChatGPT project
-    knowledge setup. Project instructions, overview and architecture
-    were reported complete by the user. No code execution, data
-    ingestion, model training or deployment is claimed.
+### 4.2 Verified collection totals
 
-## Stage 6.4 — First NBA Team-Game Ingestion
+| Measure | Verified value |
+| --- | ---: |
+| Completed regular seasons | 11 |
+| First season | 2015–16 |
+| Last season | 2025–26 |
+| Unique games across season snapshots | **13,209** |
+| Team-game records | **26,418** |
+| Teams per season | 30 |
+| Team-game rows per game | 2 |
+| Historical audit result | **11 PASS, 0 FAIL** (user-confirmed after date fix) |
 
-**Status:** Completed — initial ingestion and Parquet verification.
+**Season-count expectations used by the audit:**
 
-### Completed
-- Established NBA.com Stats connectivity using `nba_api`.
-- Retrieved the 2024–25 NBA regular-season team-game dataset.
-- Verified 2,460 records, 1,230 unique games, 30 teams and 28 columns.
-- Confirmed no duplicate team-game keys or missing required values in the initial structural checks.
-- Implemented reusable Python ingestion, validation and Parquet storage functions.
-- Saved source provenance metadata alongside the dataset.
-- Verified the saved Parquet file and metadata.
-- Passed six unit tests and Ruff static analysis.
+| Seasons | Games per season |
+| --- | ---: |
+| 2015–16 to 2018–19 | 1,230 |
+| 2019–20 | 1,059 |
+| 2020–21 | 1,080 |
+| 2021–22 to 2025–26 | 1,230 |
 
-### Data provenance
-- Source: NBA.com Stats
-- Endpoint: `LeagueGameFinder`
-- Season: 2024–25 regular season
-- Game dates: October 22, 2024 – April 13, 2025
-- Retrieved: November 27, 2026, 08:42:12 UTC
-- Storage: `data/raw/nba/team_games/`
+These expectations sum to 13,209 games. The match between expected and observed counts supports **internal consistency**, not independent proof of complete coverage against an authoritative game-by-game schedule.
 
-### Outstanding work
-- Validate winner/loser and score consistency.
-- Validate home/away assignments and season boundaries.
-- Compare records with an independent reference.
-- Improve failure recovery and reproducible dependency management.
-- Expand ingestion to historical seasons from 2015–16 onward.
-- Implement player statistics and injury-data ingestion.
+### 4.3 Initial individually verified snapshots
 
-### Next milestone
-Stage 6.5 — Strengthen team-game data-quality validation before historical backfilling.
+- **2024–25:** 2,460 rows, 1,230 games, 30 teams, 28 columns; game dates 2024-10-22 through 2025-04-13; retrieval timestamp reported as `2026-11-27T08:42:12.075050+00:00`.
+- **2015–16:** 2,460 rows, 1,230 games, 30 teams; game dates 2015-10-27 through 2016-04-13; retrieved 2026-11-27 (exact timestamp is in the metadata file).
+- **2025–26:** 2,460 rows, 1,230 games; structural and outcome validation passed; snapshot saved to `data/raw/nba/team_games/team_games_2025-26.parquet`.
 
-## Stage 6.5 — Game-Outcome Data Quality
+## 5. Implemented validation and audit controls
 
-**Status:** Completed after final verification.
+### 5.1 Per-snapshot validation
 
-### Completed
-- Added game-level winner/loser validation.
-- Added winning-score consistency checks.
-- Added home/away matchup validation.
-- Expanded automated tests from 6 to 11.
-- Applied game-outcome checks to the saved 2024–25 dataset.
-- Integrated game-outcome validation into the ingestion workflow.
+- Nonempty dataset and required-column presence.
+- Required-field null checks.
+- No duplicate (`GAME_ID`, `TEAM_ID`) records.
+- Exactly two distinct teams per game.
+- Valid `WL` values and exactly one winner/one loser per game.
+- Numeric, nonnegative scores and winning score strictly greater than losing score.
+- Matchup representation validation, including supported team-relative and game-level formats.
+- Expected season game counts when provided.
 
-### Remaining limitations
-- No independent cross-source score verification.
-- No explicit `PLUS_MINUS` consistency validation.
-- No season-boundary validation.
-- No automated multi-season backfill.
-- No transactional snapshot writes or controlled API retry policy.
+### 5.2 Historical audit (`scripts/audit_team_games.py`)
 
-### Next milestone
-Stage 6.6 — Historical NBA team-game ingestion from 2015–16 onward.
+- Discovers/checks expected snapshots for all 11 seasons.
+- Detects missing Parquet and JSON files and unexpected snapshot filenames.
+- Reads each Parquet file and its JSON metadata.
+- Reuses the established structural and game-outcome validators.
+- Checks expected game counts and 30 distinct teams per season.
+- Compares metadata fields with saved data, including source, endpoint, season, season type, row count, columns, and game count.
+- Checks retrieval timestamp presence, parseability, and timezone awareness.
+- Checks required-column null counts and parses `GAME_DATE`.
+- Validates broad season date boundaries, with a 2019–20 exception.
+- Compares column names and ordering across seasons for schema consistency.
+- Produces `reports/data_quality/team_games_audit.json`.
+- Returns a nonzero exit status when audit checks fail.
+
+**Scope limitation:** Column-name/order comparison does not yet validate data types, units, semantic definitions, or cross-season value distributions. July-to-June boundaries (and the 2019–20 exception) are broad plausibility checks, not exact official schedule validation.
+
+### 5.3 Confirmed historical audit result
+
+The first complete audit run reported:
+
+- 10 PASS / 1 FAIL; 2019–20 failed the original July-to-June date rule.
+- Totals remained 13,209 games and 26,418 team-game rows.
+
+The rule was corrected to allow 2019–20 games through August 2020, consistent with the COVID-19 interruption and Orlando restart. The project owner subsequently **confirmed the rerun results**, including the previously failing season. The exact terminal output from that final rerun was not pasted into this conversation; its successful status is therefore recorded as **user-confirmed**, rather than independently reproduced here.
+
+## 6. Resolved data-quality exceptions and decisions
+
+### 6.1 Five 2025–26 matchup-format exceptions
+
+Five `GAME_ID` values were identified with a shared game-level `MATCHUP` string on both team rows, rather than the usual team-relative `vs.` and `@` strings:
+
+- `0022500147` — DAL / DET.
+- `0022501229` — NYK / ORL.
+- `0022501230` — SAS / OKC.
+- `0022500578` — MEM / ORL.
+- `0022500602` — ORL / MEM.
+
+**Decision:** Accept both validated matchup representations, verify consistent team identities and nominal home/away assignment, and **preserve the source's raw strings**. Do not silently rewrite raw records. Nominal home designation should not be assumed to represent the physical venue for neutral-site games.
+
+**Verification:** The 2025–26 ingestion reported 2,460 validated rows, 1,230 validated games, and a saved Parquet snapshot. Regression tests cover accepted and rejected matchup representations.
+
+### 6.2 2019–20 COVID-era season calendar
+
+**Issue:** The original broad calendar rule required all games to occur before July 1 of the season-ending year. This incorrectly rejected 2019–20, when the regular season resumed in the Orlando bubble and extended into August 2020.
+
+**Decision:** Use an explicit 2019–20 end boundary of 2020-09-01 (exclusive) while retaining the normal broad season-year bounds for other seasons. Keep the 2019–20 game-count expectation at 1,059.
+
+**Verification:** Initial failure observed; corrected audit subsequently confirmed by project owner. A dedicated unit test of the date-boundary behavior is still recommended if only the game-count regression test was added.
+
+### 6.3 Raw-data immutability
+
+**Decision:** Treat downloaded Parquet/JSON pairs as immutable raw snapshots; produce audit reports separately in `reports/data_quality/`. Preserve original values and provenance. Snapshot overwrite prevention exists; atomic writes and recovery after partially completed writes remain to be implemented.
+
+## 7. Test and execution evidence
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Initial NBA API connectivity | Passed | 2024–25 `LeagueGameFinder` returned 2,460 rows / 1,230 games |
+| 2025–26 ingestion | Passed | Terminal logs showed structural validation, outcome validation, and saved snapshot |
+| Historical snapshot verification | Passed | `TOTAL SEASONS: 11`; `TOTAL GAMES: 13,209`; `TOTAL TEAM-GAME ROWS: 26,418` |
+| Existing tests after matchup fix | Passed | `27 passed in 1.90s` |
+| Tests after audit script added | Passed | `29 passed in 5.84s`, then `29 passed in 1.76s` |
+| Ruff after two audit lint fixes | Passed | `All checks passed!` |
+| Initial historical audit | Partial | 10 PASS / 1 FAIL; 2019–20 date boundary |
+| Historical audit after date fix | Passed | User confirmed final results; expected 11 PASS / 0 FAIL |
+| Final exact pytest count after calendar regression test | Not independently captured | User confirmed results; do not assume an exact count without terminal output |
+| Independent source-to-source schedule comparison | Not run | Outstanding |
+| ML training/evaluation | Not run | Outstanding |
+
+**Last commands used:**
+
+```powershell
+python -m pytest -q
+python -m ruff check .
+python scripts/audit_team_games.py
+```
+
+**Quick report inspection:**
+
+```powershell
+Get-Content reports/data_quality/team_games_audit.json |
+    ConvertFrom-Json |
+    Select-Object expected_seasons, passed, failed, total_games, total_rows
+```
+
+## 8. Remaining risks, limitations, and open decisions
+
+1. **GitHub divergence:** Local implementation is newer than the inspected remote default branch; synchronization and final commit SHA are not verified.
+2. **Independent completeness:** No external authoritative schedule-to-game-ID reconciliation has been completed.
+3. **Schema robustness:** Current audit compares column names/order, not physical Parquet dtypes, nullability contracts, allowable ranges for all statistics, or semantic changes.
+4. **Date verification:** Calendar bounds are broad. Exact season-specific official schedules and postponed/cancelled-game handling are not yet validated.
+5. **Source rights and reliability:** NBA.com Stats licensing/redistribution conditions, rate limits, retry/backoff, and availability need documentation.
+6. **Ingestion durability:** Transactional/atomic snapshot writes, checksums, idempotent resume, and recovery from partial outputs remain to be implemented.
+7. **Data dictionary:** Complete field definitions, types, provenance, availability timestamps, and quality flags are not yet verified as finished.
+8. **Player data:** Player-game box scores, minutes, DNP statuses, roster changes, and injury history are not yet ingested.
+9. **Prediction leakage:** Feature cutoffs, as-of joins, team-rest calculations, and postgame data exclusion must be designed before training.
+10. **Model targets:** Final priority ordering, prediction cutoff (e.g., pre-tipoff), and handling of lineup/injury uncertainty remain open.
+11. **Performance:** No baselines, chronological validation, calibration, or model metrics have been executed and verified.
+12. **Infrastructure:** Databricks/Spark/Delta/MLflow/Streamlit/Docker are candidate future tools, not confirmed deployed components.
+
+## 9. Recommended next milestone — Stage 6.8
+
+**Goal:** Build a validated, model-ready **one-row-per-game team matchup table**, derived reproducibly from the raw team-game snapshots, without modifying them.
+
+Suggested sequence:
+
+1. **Synchronize and checkpoint:** Inspect `git status`, `git diff`, and branch; commit the verified ingestion/audit work; confirm the remote branch after pushing. Update this file with the actual commit SHA.
+2. **Formalize the data contract:** Document `GAME_ID`, dates, team IDs, nominal home/away status, scores, outcome, provenance, and nullability. Add dtype checks to the audit.
+3. **Create a transformation module:** Convert two team-game rows into one game-level record with home/away team IDs, home/away points, winner, and margin. Derive location from validated matchup semantics rather than blindly searching for `vs.`.
+4. **Test transformation invariants:** Exactly one output per `GAME_ID`; consistent home/away assignments; no dropped or duplicated games; scores and winners reconcile to raw records; season counts unchanged.
+5. **Write processed Parquet:** Save to `data/processed/` with provenance, schema version, and reproducible configuration. Keep raw data unchanged.
+6. **Design pregame features separately:** Rolling team performance, rest days, opponent strength, and schedule features must use only information known before the prediction cutoff; avoid using current-game `PTS` or `WL` as features.
+7. **After game-level data is stable:** Plan player-game ingestion and historical availability sourcing, then establish chronological baselines and evaluation.
+
+**Acceptance criteria for Stage 6.8:** Reproducible transformation; one row per game; reconciled 13,209 historical games if no legitimate exceptions emerge; automated tests and Ruff passing; documented schema and provenance; no raw-data mutation. These are targets, not yet achieved results.
+
+## 10. Change log and milestone history
+
+| Date | Milestone | Verified outcome |
+| --- | --- | --- |
+| 2026-11-27 | Initial project setup | Project overview, proposed architecture, local Python environment, GitHub repository, test tooling |
+| 2026-11-27 | **Stage 6.4 — First team-game ingestion** | 2024–25 snapshot, 2,460 rows / 1,230 games, 30 teams, Parquet + JSON provenance; initial tests passed |
+| 2026-11-27 | **Stage 6.5 — Game-outcome quality** | Winner/loser, score, and home/away checks added; tests expanded from 6 to 11 |
+| 2026-11-27 onward | **Stage 6.6 — Historical backfill** | 2015–16 through 2025–26 snapshots created; total 13,209 games / 26,418 rows |
+| Late Nov 2026 | **Stage 6.6.9 — Matchup exception handling** | Five 2025–26 unusual matchup records diagnosed; validator extended; 27 tests passed |
+| 2026-11-30 | **Stage 6.7 — Automated historical audit** | Audit script/report added; 29 tests passed and Ruff passed before calendar fix; initial 2019–20 calendar failure corrected; user confirmed final successful results |
+
+## 11. Session handoff checklist
+
+At the end of each substantial work session, record:
+
+- **Date and objective:**
+- **Changed files and decisions:**
+- **Commands executed and actual output:**
+- **New/updated datasets and source provenance:**
+- **Tests, linting, and audit status:**
+- **Open issues and limitations:**
+- **Git commit SHA / branch / push confirmation:**
+- **Next recommended action:**
+
+---
+
+**Current handoff:** Stage 6.7 is complete based on the project owner's final confirmation. Next: reconcile local code with GitHub, checkpoint the verified audit, and begin Stage 6.8 model-ready game-level transformation. No model training, evaluation, dashboard, or deployment success is claimed.
